@@ -10,4 +10,4 @@ The three members worked together on every part of the project, in shared workin
 splitting the tasks between them:
 
 * label construction, train / validation / test split and exploratory analysis (`src/data.py`, `scripts/02_eda.py`);
-* text preprocessing and TF-IDF representation (`scripts/03`, `04`);
+* text preprocessing, TF-IDF and Word2Vec representations (`scripts/03`-`05`);

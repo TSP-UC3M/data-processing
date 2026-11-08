@@ -1,0 +1,18 @@
+{
+ "trained_mean": {
+  "oov_token_rate": 0.028852709427564325,
+  "empty_documents": 1
+ },
+ "trained_idf": {
+  "oov_token_rate": 0.028852709427564325,
+  "empty_documents": 1
+ },
+ "glove_mean": {
+  "oov_token_rate": 0.025072126775178394,
+  "empty_documents": 1
+ },
+ "glove_idf": {
+  "oov_token_rate": 0.025072126775178394,
+  "empty_documents": 1
+ }
+}

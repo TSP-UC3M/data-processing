@@ -9,3 +9,5 @@
 | roberta_logreg            |                       0.208 | [0.181, 0.234] | yes           |
 | roberta_mlp               |                       0.222 | [0.196, 0.250] | yes           |
 | finetune_cpu              |                       0.217 | [0.190, 0.243] | yes           |
+| roberta_hub_logreg        |                       0.144 | [0.118, 0.171] | yes           |
+| finetune_colab            |                       0.064 | [0.039, 0.089] | yes           |

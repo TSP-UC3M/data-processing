@@ -9,3 +9,5 @@
 | roberta_logreg → root     |                     0.519 |                     0.573 |
 | roberta_mlp → root        |                     0.515 |                     0.568 |
 | finetune_cpu → root       |                     0.568 |                     0.641 |
+| roberta_hub_logreg → root |                     0.568 |                     0.603 |
+| finetune_colab → root     |                     0.678 |                     0.725 |

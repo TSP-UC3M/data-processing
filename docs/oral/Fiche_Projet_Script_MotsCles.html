@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projet CORDIS · Script mots-clés</title>
+<script>
+window.MathJax = {tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],processEscapes:true,tags:'none'},svg:{fontCache:'global'}};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js" id="MathJax-script" async></script>
+<style>
+:root{
+  --jaune:#fff8d6; --jaune-b:#e6c200;
+  --bleu:#e7f1ff; --bleu-b:#3b82c4;
+  --rose:#ffe3ef; --rose-b:#d6428a;
+  --vert:#e3f7e8; --vert-b:#2faa55;
+  --violet:#efe6ff; --violet-b:#8048c8;
+  --orange:#ffecd6; --orange-b:#e07b1a;
+  --ink:#1d2433; --muted:#5b6577; --line:#e2e6ee;
+  --bg:#f4f6fb; --card:#ffffff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.6; font-size:16.5px;
+}
+.wrap{display:flex; max-width:1300px; margin:0 auto; gap:24px; padding:0 18px;}
+/* Sidebar nav */
+nav.toc{
+  position:sticky; top:0; align-self:flex-start; height:100vh; overflow-y:auto;
+  width:280px; min-width:280px; padding:22px 14px 60px 4px; font-size:14px;
+}
+nav.toc h2{font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:18px 0 8px;}
+nav.toc a{display:block; color:var(--ink); text-decoration:none; padding:4px 10px; border-radius:7px; border-left:3px solid transparent;}
+nav.toc a:hover{background:#e9eefaff; border-left-color:var(--bleu-b);}
+nav.toc a.part{font-weight:700; margin-top:6px;}
+main{flex:1; min-width:0; padding:26px 0 120px;}
+/* Header */
+header.hero{
+  background:linear-gradient(135deg,#1e2a52,#3a4f9b); color:#fff; border-radius:18px;
+  padding:30px 34px; margin-bottom:26px; box-shadow:0 10px 30px rgba(30,42,82,.25);
+}
+header.hero h1{margin:0 0 6px; font-size:30px;}
+header.hero p{margin:4px 0; opacity:.93;}
+.legend{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;}
+.legend span{font-size:13px; padding:4px 11px; border-radius:20px; font-weight:600; color:#222;}
+section.chap{background:var(--card); border-radius:16px; padding:26px 30px; margin-bottom:26px; box-shadow:0 3px 14px rgba(40,50,80,.06);}
+section.chap > h2{margin-top:0; font-size:23px; border-bottom:3px solid var(--line); padding-bottom:10px;}
+.parttitle{font-size:15px; letter-spacing:.12em; text-transform:uppercase; color:#fff; background:var(--ink); display:inline-block; padding:7px 16px; border-radius:10px; margin:10px 0 14px;}
+h3{font-size:18.5px; margin:26px 0 10px; color:#222;}
+h4{font-size:16px; margin:18px 0 6px; color:#333;}
+p{margin:10px 0;}
+/* Boxes */
+.box{border-radius:12px; padding:14px 18px 14px 20px; margin:14px 0; border-left:6px solid; position:relative;}
+.box .tag{display:inline-block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; padding:2px 10px; border-radius:20px; margin-bottom:6px;}
+.def{background:var(--jaune); border-color:var(--jaune-b);} .def .tag{background:var(--jaune-b); color:#3d3200;}
+.ex{background:var(--bleu); border-color:var(--bleu-b);} .ex .tag{background:var(--bleu-b); color:#fff;}
+.cf{background:var(--rose); border-color:var(--rose-b);} .cf .tag{background:var(--rose-b); color:#fff;}
+.cor{background:var(--vert); border-color:var(--vert-b);} .cor .tag{background:var(--vert-b); color:#fff;}
+.meth{background:var(--violet); border-color:var(--violet-b);} .meth .tag{background:var(--violet-b); color:#fff;}
+.piege{background:var(--orange); border-color:var(--orange-b);} .piege .tag{background:var(--orange-b); color:#fff;}
+.thm{background:#eef3f8; border-color:#5878a8;} .thm .tag{background:#5878a8; color:#fff;}
+.box b, .box strong{color:inherit;}
+.src{font-size:12.5px; color:var(--muted); font-style:italic;}
+.step{margin:8px 0 8px 4px; padding-left:14px; border-left:2px dashed #b9d3b9;}
+ul,ol{margin:8px 0 8px 4px; padding-left:22px;}
+li{margin:4px 0;}
+code{background:#eef0f5; padding:1px 6px; border-radius:5px; font-size:14px;}
+.overflowx{overflow-x:auto;}
+table.dt{border-collapse:collapse; margin:12px 0; font-size:14.5px; min-width:340px;}
+table.dt th,table.dt td{border:1px solid #cdd5e2; padding:5px 12px; text-align:center;}
+table.dt th{background:#eef2f9;}
+.backtop{font-size:12px; color:var(--muted); text-decoration:none; float:right;}
+hr.soft{border:none; border-top:1px solid var(--line); margin:18px 0;}
+.kbd{display:inline-block; background:#222; color:#fff; border-radius:6px; padding:1px 8px; font-size:13px; font-weight:600;}
+@media(max-width:980px){
+  nav.toc{display:none;}
+  section.chap{padding:18px 16px;}
+  .wrap{padding:0 10px;}
+}
+</style><style>
+/* Ajouts spécifiques à cette fiche */
+table.dt td.l, table.dt th.l{text-align:left;}
+table.vf{border-collapse:collapse; margin:10px 0; font-size:14px; width:100%;}
+table.vf th, table.vf td{border:1px solid #cdd5e2; padding:5px 9px; vertical-align:top; text-align:left;}
+table.vf th{background:#eef2f9;}
+table.vf td.v{color:#1d7a3a; font-weight:700; text-align:center; width:46px;}
+table.vf td.f{color:#c0392b; font-weight:700; text-align:center; width:46px;}
+.freq{display:inline-block; font-size:12px; font-weight:700; background:#1e2a52; color:#fff; border-radius:20px; padding:2px 10px; margin-left:6px; vertical-align:middle;}
+.sheet{background:#fffdf5; border:2px dashed #c9b458; border-radius:12px; padding:14px 18px; margin:14px 0; font-size:15px;}
+.sheet h4{margin:10px 0 4px;}
+.cols2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media(max-width:980px){ .cols2{grid-template-columns:1fr;} }
+</style><style>
+pre{background:#1f2430; color:#e8ecf3; border-radius:10px; padding:12px 14px; overflow-x:auto; font-size:13.2px; line-height:1.45; margin:10px 0;}
+pre code{background:none; padding:0; color:inherit; font-size:inherit;}
+.box pre{margin:8px 0;}
+.where{display:inline-block; font-size:11.5px; font-weight:700; background:#3a4f9b; color:#fff; border-radius:6px; padding:1px 8px; margin:6px 0 0;}
+.cours{background:#eaf3fb; border-color:#2b6cb0;} .cours .tag{background:#2b6cb0; color:#fff;}
+figure{margin:12px 0; text-align:center;} figure img{max-width:100%; border-radius:8px; border:1px solid var(--line);}
+figcaption{font-size:13px; color:var(--muted);}
+.out{background:#f6f8fb; color:#1d2433; border:1px solid #d5dbe6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <h2>Le fil rouge</h2>
+  <a href="#fil">0. Le projet en 4 phrases</a>
+  <h2>Diapo par diapo</h2>
+  <a href="#mc">1. Les mots-clés</a>
+  <a href="#chiffres">2. Les chiffres de réserve (pour les questions)</a>
+</nav>
+<main>
+<header class="hero">
+  <h1>Projet final CORDIS H2020 · Script oral en mots-clés</h1>
+  <p><b>Data Processing · UC3M</b> · Présentation individuelle · 12 diapositives, ≈ 10 min</p><p>À relire juste avant de passer. Une ligne par idée, le chiffre à dire, la transition. Texte complet : <i>Fiche_Projet_Script_Detaille</i>.</p>
+  <div class="legend">
+    <span style="background:var(--jaune)">🟨 Définition / outil</span>
+    <span style="background:#eef3f8">⬜ À savoir</span>
+    <span style="background:var(--bleu)">🟦 Exemple / sortie</span>
+    <span style="background:var(--violet)">🟪 Méthode</span>
+    <span style="background:var(--rose)">🟥 Question / étape</span>
+    <span style="background:var(--vert)">🟩 Correction</span>
+    <span style="background:var(--orange)">🟧 Piège / dépannage</span>
+  </div>
+</header>
+
+<div class="parttitle">Le fil rouge</div>
+<section class="chap" id="fil">
+<h2>0. Le projet en 4 phrases <a class="backtop" href="#fil">↑ haut</a></h2>
+<div class="box thm"><span class="tag">⬜ Si tu ne retiens que ça</span>
+<ol>
+<li><b>Task</b> : summary → 1 of 39 level-2 areas, very unbalanced.</li>
+<li><b>Method</b> : one split, fit on train only, select on validation, test once, paired bootstrap.</li>
+<li><b>Result</b> : TF-IDF + linear SVM best in macro-F1 (0.437) ; <b>representation &gt; model</b> ; fine-tuned RoBERTa best accuracy (0.580) but ignores small classes.</li>
+<li><b>Insight</b> : 55 % of errors = a real area of the project → the label is not single (ceiling 0.59, multi-label 0.68).</li>
+</ol></div>
+<div class="box meth"><span class="tag">🟪 À dire par cœur</span>
+<b>Opening</b> : « Our project is about classifying European research projects by scientific field, using only the text of their summary. »<br>
+<b>Closing</b> : « Most errors come from the single-label simplification, not from the models. Thank you, I am happy to take your questions. »</div>
+</section>
+
+<div class="parttitle">Diapo par diapo</div>
+<section class="chap" id="mc">
+<h2>1. Les mots-clés <a class="backtop" href="#mc">↑ haut</a></h2>
+<div class="overflowx"><table class="dt">
+<tr><th>#</th><th class="l">Titre (court)</th><th class="l">Mots-clés à dérouler</th><th class="l">Chiffre</th><th class="l">Transition</th></tr>
+<tr><td>1</td><td class="l">Cover</td><td class="l">classify H2020 projects · summary only · 3 representations · strict protocol · <b>label not quite single</b></td><td class="l">-</td><td class="l">« First, the task. »</td></tr>
+<tr><td>2</td><td class="l">Task</td><td class="l">CORDIS · EuroSciVoc · level-2 ancestor of the <b>first</b> term · discard others · log-scale chart · unbalanced · majority baseline · <b>2.21 areas, keep the first</b></td><td class="l"><b>31,982 / 39</b> · 0.108 / 0.005 · 2.21</td><td class="l">« From a summary to a prediction. »</td></tr>
+<tr><td>3</td><td class="l">Pipeline</td><td class="l">data + split → spaCy lemmas (raw text for RoBERTa) → 3 vectors → sklearn / MLP / fine-tuning → <b>one evaluation script</b> from saved predictions · 1 step = 1 script</td><td class="l">-</td><td class="l">« First we fixed the rules. »</td></tr>
+<tr><td>4</td><td class="l">Protocol</td><td class="l"><b>most important slide</b> · 70/15/15 stratified, shared · fit on <b>train only</b> (vocab, IDF, W2V, scalers) = no leakage · select on val, <b>macro-F1</b> · test once · <b>paired bootstrap excludes 0</b> · ±2-3 pts</td><td class="l">-</td><td class="l">« The three representations. »</td></tr>
+<tr><td>5</td><td class="l">Representations</td><td class="l">TF-IDF: words + pairs, specificity, sparse, 111k terms · Word2Vec: context, average, IDF-weighted, <b>own &gt; GloVe</b> · RoBERTa: contextual, mean of tokens, frozen then fine-tuned · LR, SVM, MLP, fine-tuning</td><td class="l">-</td><td class="l">« Which one works best? »</td></tr>
+<tr><td>6</td><td class="l">Results</td><td class="l">bars + 95 % CI · best = TF-IDF + linear SVM · also best on <b>validation</b> · 3 TF-IDF models within 3 pts · 10-20 pts between representations · <b>representation &gt; model</b> · fine-tuned GPU: <b>best accuracy, low macro-F1</b>, ignores 10 small classes (unweighted loss)</td><td class="l"><b>0.437</b> · 0.580 / 0.371</td><td class="l">« Why do dense ones lose? »</td></tr>
+<tr><td>7</td><td class="l">Why</td><td class="l">W2V: <b>averaging dilutes</b> few technical terms · RoBERTa frozen: <b>all alike</b>, narrow cone, <b>anisotropy</b> · original roberta-base still below W2V · fine-tuning needed</td><td class="l">0.331 · 0.294 · <b>0.958</b> cosine</td><td class="l">« Specific to 39 classes? »</td></tr>
+<tr><td>8</td><td class="l">Level 1</td><td class="l">control · 6 roots · same hyperparameters · scores up · <b>same ranking</b> of the 3 representations · smaller gaps · <b>fine-tuned becomes best</b> (small classes merged)</td><td class="l">0.65 / 0.59 / 0.52 · <b>0.68</b></td><td class="l">« What does it get wrong? »</td></tr>
+<tr><td>9</td><td class="l">Errors</td><td class="l">confusion matrix: rows true, columns predicted, grouped by root · diagonal + blocks (bio ↔ medicine, electronics ↔ physics) · wrong area or <b>another real area?</b> · 54 → 79 % if any area accepted · 1/3 same root · <b>not model failures</b></td><td class="l"><b>55 %</b></td><td class="l">« That became our extension. »</td></tr>
+<tr><td>10</td><td class="l">Ext. A</td><td class="l"><b>ceiling</b>: perfect model, random among areas, E[1/n] · best 0.54 close · <b>multi-label</b>: 1 logistic per area, threshold on val · top-1 in areas 85 % · majority rule changes 12 % · text knows the fields, not the order</td><td class="l"><b>0.589 · 0.678</b> · 12.1 % · 85 %</td><td class="l">« Stable in time? »</td></tr>
+<tr><td>11</td><td class="l">Ext. B</td><td class="l">train 2014-17, test 2020-23 vs random same sizes · <b>same scores</b> · COVID too rare · useful: train on first calls, use on later</td><td class="l">≈ 0.38</td><td class="l">« To conclude. »</td></tr>
+<tr><td>12</td><td class="l">Conclusions</td><td class="l">3 conclusions: TF-IDF + protocol · representation &gt; model at both levels · <b>errors = single-label</b> · 3 limits: fine-tuning unweighted, not converged · one split · labels partly from NLP tools</td><td class="l">-</td><td class="l">« Thank you, questions. »</td></tr>
+</table></div>
+</section>
+
+<section class="chap" id="chiffres">
+<h2>2. Les chiffres de réserve (pour les questions) <a class="backtop" href="#chiffres">↑ haut</a></h2>
+<div class="overflowx"><table class="dt">
+<tr><th class="l">Quoi</th><th class="l">Valeur</th></tr>
+<tr><td class="l">Projets gardés</td><td class="l">31 982 / 35 378 = 90,40 % (énoncé 90,31 %)</td></tr>
+<tr><td class="l">Partition</td><td class="l">22 386 / 4 798 / 4 798, seed 42, stratifiée</td></tr>
+<tr><td class="l">Baseline</td><td class="l">accuracy 0,108 ; macro-F1 0,005</td></tr>
+<tr><td class="l">Meilleur</td><td class="l">TF-IDF + SVM : 0,437 [0,411 ; 0,466], accuracy 0,544</td></tr>
+<tr><td class="l">SVM contre logistique</td><td class="l">+0,030, IC apparié [0,010 ; 0,053]</td></tr>
+<tr><td class="l">Word2Vec MLP / logistique / GloVe</td><td class="l">0,331 / 0,316 / 0,294</td></tr>
+<tr><td class="l">RoBERTa gelé spaCy / roberta-base original</td><td class="l">0,231 / 0,294</td></tr>
+<tr><td class="l">RoBERTa fine-tuné GPU (Colab T4)</td><td class="l">macro-F1 0,371 [0,355 ; 0,393], accuracy <b>0,580</b> (meilleure), 29 classes prédites sur 39 ; val 0,304 → 0,349 → 0,382</td></tr>
+<tr><td class="l">Fine-tuné contre SVM (apparié)</td><td class="l">accuracy +0,036 [0,023 ; 0,049] ; macro-F1 −0,064 [0,039 ; 0,089]</td></tr>
+<tr><td class="l">Fine-tuné ramené au niveau 1</td><td class="l">0,678 (meilleur) ; +0,022 [0,002 ; 0,041] contre TF-IDF ramené</td></tr>
+<tr><td class="l">RoBERTa fine-tuné CPU (borne basse)</td><td class="l">0,219 (accuracy 0,439)</td></tr>
+<tr><td class="l">Cosinus moyen</td><td class="l">RoBERTa 0,958 ; Word2Vec 0,715</td></tr>
+<tr><td class="l">Niveau 1</td><td class="l">0,650 / 0,594 / 0,521</td></tr>
+<tr><td class="l">Erreurs « autre domaine réel »</td><td class="l">54,6 % ; accuracy tout domaine 0,79</td></tr>
+<tr><td class="l">Plafond / règle majoritaire</td><td class="l">0,589 ; 12,1 % de labels changés</td></tr>
+<tr><td class="l">Multi-label</td><td class="l">micro-F1 0,678, macro 0,568, seuil 0,20, top-1 85 %, 2,19 domaines prédits / 2,21 vrais</td></tr>
+<tr><td class="l">Temporel</td><td class="l">0,384 contre 0,373 ; OOV 7,2 % contre 6,8 % ; « coronavirus » 2 contre 41</td></tr>
+<tr><td class="l">Textes &gt; 512 tokens</td><td class="l">26 ; fenêtres chevauchantes, stride 128</td></tr>
+</table></div>
+<div class="box piege"><span class="tag">🟧 Trois réflexes</span>
+<ul>
+<li>Une différence de 1 ou 2 points ne veut rien dire sans le bootstrap apparié.</li>
+<li>Ne jamais dire qu'on a choisi un modèle sur le test.</li>
+<li>Un résultat négatif expliqué (RoBERTa gelé, pas de dérive) est un bon résultat.</li>
+</ul></div>
+</section>
+
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+ "oov_temporal": 0.07217192103723359,
+ "oov_random": 0.06839941889376483,
+ "sizes": [
+  14126,
+  4540,
+  8506
+ ],
+ "label_shift_total_variation": 0.10170953441464761,
+ "covid_terms_docs_train_test": {
+  "covid": [
+   0,
+   12
+  ],
+  "coronavirus": [
+   2,
+   41
+  ],
+  "pandemic": [
+   24,
+   123
+  ],
+  "sars": [
+   2,
+   36
+  ]
+ }
+}

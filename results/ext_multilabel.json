@@ -1,0 +1,31 @@
+{
+ "mean_areas_per_project": 2.205928334688262,
+ "ceiling_expected_accuracy_if_order_unknown_test": 0.5891378352091149,
+ "labels_changed_by_majority_rule_%": 12.106810080670376,
+ "multilabel": [
+  {
+   "representation": "TF-IDF",
+   "threshold (val)": 0.2,
+   "subset accuracy": 0.258,
+   "Hamming loss": 0.0363,
+   "micro-F1": 0.678,
+   "macro-F1": 0.568,
+   "samples-F1": 0.68,
+   "predicted areas / project": 2.19,
+   "true areas / project": 2.21,
+   "top-1 in project areas": 0.846
+  },
+  {
+   "representation": "RoBERTa (frozen)",
+   "threshold (val)": 0.25,
+   "subset accuracy": 0.113,
+   "Hamming loss": 0.0562,
+   "micro-F1": 0.535,
+   "macro-F1": 0.363,
+   "samples-F1": 0.534,
+   "predicted areas / project": 2.51,
+   "true areas / project": 2.21,
+   "top-1 in project areas": 0.698
+  }
+ ]
+}

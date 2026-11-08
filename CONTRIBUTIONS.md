@@ -9,4 +9,4 @@
 The three members worked together on every part of the project, in shared working sessions, without
 splitting the tasks between them:
 
-* label construction and train / validation / test split (`src/data.py`);
+* label construction, train / validation / test split and exploratory analysis (`src/data.py`, `scripts/02_eda.py`);

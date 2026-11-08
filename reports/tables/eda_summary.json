@@ -1,0 +1,15 @@
+{
+ "projects": 35378,
+ "variables": 19,
+ "projects_without_code": 3326,
+ "projects_kept": 31982,
+ "kept_%": 90.4,
+ "classes_level2": 39,
+ "classes_level1": 6,
+ "single_level2_area_%": 32.2,
+ "mean_level2_areas_per_project": 2.21,
+ "majority_baseline_accuracy_level2": 0.108,
+ "imbalance_ratio_level2": 384.9,
+ "majority_baseline_accuracy_level1": 0.391,
+ "imbalance_ratio_level1": 19.4
+}

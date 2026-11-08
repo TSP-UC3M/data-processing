@@ -1,0 +1,1 @@
+{"min_df": 5, "max_df": 0.5, "ngram_range": [1, 2], "vocab": 111261}

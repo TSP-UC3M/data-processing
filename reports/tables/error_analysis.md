@@ -1,0 +1,12 @@
+| name                      |   error rate | errors = another level-2 area of the project   | errors between siblings (same root)   | errors to an unrelated root   |   accuracy if any project area is accepted |
+|:--------------------------|-------------:|:-----------------------------------------------|:--------------------------------------|:------------------------------|-------------------------------------------:|
+| baseline (majority class) |        0.892 | 12.2 %                                         | 31.8 %                                | 68.2 %                        |                                      0.217 |
+| tfidf_logreg              |        0.455 | 54.0 %                                         | 35.1 %                                | 64.9 %                        |                                      0.791 |
+| tfidf_linsvm              |        0.456 | 54.6 %                                         | 33.3 %                                | 66.7 %                        |                                      0.793 |
+| w2v_trained_logreg        |        0.592 | 40.5 %                                         | 34.5 %                                | 65.5 %                        |                                      0.648 |
+| w2v_glove_logreg          |        0.618 | 38.3 %                                         | 35.5 %                                | 64.5 %                        |                                      0.618 |
+| w2v_mlp                   |        0.558 | 41.3 %                                         | 34.4 %                                | 65.6 %                        |                                      0.672 |
+| tfidf_mlp                 |        0.462 | 53.1 %                                         | 34.9 %                                | 65.1 %                        |                                      0.784 |
+| roberta_logreg            |        0.668 | 32.1 %                                         | 36.1 %                                | 63.9 %                        |                                      0.547 |
+| roberta_mlp               |        0.676 | 32.7 %                                         | 36.1 %                                | 63.9 %                        |                                      0.545 |
+| finetune_cpu              |        0.561 | 43.5 %                                         | 36.0 %                                | 64.0 %                        |                                      0.683 |

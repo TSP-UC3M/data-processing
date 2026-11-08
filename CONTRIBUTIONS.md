@@ -12,3 +12,4 @@ splitting the tasks between them:
 * label construction, train / validation / test split and exploratory analysis (`src/data.py`, `scripts/02_eda.py`);
 * text preprocessing, TF-IDF and Word2Vec representations (`scripts/03`-`05`);
 * frozen RoBERTa embeddings, PyTorch MLP and Transformer fine-tuning on Colab (`scripts/00`, `05b`-`08`, `notebooks/`);
+* evaluation, level-1 experiments and error analysis (`scripts/09`, `10`);

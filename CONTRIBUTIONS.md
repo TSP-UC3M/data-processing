@@ -14,3 +14,4 @@ splitting the tasks between them:
 * frozen RoBERTa embeddings, PyTorch MLP and Transformer fine-tuning on Colab (`scripts/00`, `05b`-`08`, `notebooks/`);
 * evaluation, level-1 experiments and error analysis (`scripts/09`, `10`);
 * extension: multi-label analysis and temporal drift (`scripts/11`, `12`);
+* report (`README.md`), slides and presentation.

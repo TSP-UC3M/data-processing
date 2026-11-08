@@ -1,0 +1,13 @@
+# Données : ne jamais committer projects.xlsx (consigne de l'énoncé)
+data/
+*.xlsx
+# Modèles et caches
+models/
+*.pt
+*.bin
+.cache/
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+# Gros objets sérialisés (régénérés par les scripts)
+results/*.pkl

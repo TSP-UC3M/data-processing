@@ -15,3 +15,5 @@ splitting the tasks between them:
 * evaluation, level-1 experiments and error analysis (`scripts/09`, `10`);
 * extension: multi-label analysis and temporal drift (`scripts/11`, `12`);
 * report (`README.md`), slides and presentation.
+
+All commits were pushed from Ferdinand LACROIX's account, which is why the Git history shows a single author.

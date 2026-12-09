@@ -1,10 +1,10 @@
-"""Réseau de neurones PyTorch (MLP) sur chacune des trois représentations, niveau 2 (ou 1).
+"""PyTorch neural network (MLP) on each of the three representations, level 2 (or 1).
 
-Architecture : entrée -> [Linear -> ReLU -> Dropout] x n -> Linear (scores des classes).
-Perte : entropie croisée pondérée par l'inverse de la fréquence des classes (problème déséquilibré).
-Optimiseur : Adam, weight decay ; mini-lots de 128 ; early stopping sur le macro-F1 de validation
-(patience 5), on garde le MEILLEUR modèle. Petite grille (couches cachées, dropout) choisie sur la validation.
-Usage : py scripts/07_mlp.py [tfidf|w2v|roberta|all] [--level 1]
+Architecture: input -> [Linear -> ReLU -> Dropout] x n -> Linear (class scores).
+Loss: cross-entropy weighted by the inverse class frequencies (unbalanced problem).
+Optimizer: Adam, weight decay; mini-batches of 128; early stopping on the validation macro-F1
+(patience 5), the BEST model is kept. Small grid (hidden layers, dropout) chosen on validation.
+Usage: py scripts/07_mlp.py [tfidf|w2v|roberta|all] [--level 1]
 """
 import argparse
 import json
@@ -24,7 +24,7 @@ from src.models import train_mlp  # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument("rep", nargs="?", default="all")
 ap.add_argument("--level", type=int, default=2)
-ap.add_argument("--hidden", default=None, help="config fixe, ex. 512 ou 512,128 (sinon grille)")
+ap.add_argument("--hidden", default=None, help="fixed configuration, e.g. 512 or 512,128 (otherwise grid)")
 ap.add_argument("--dropout", type=float, default=None)
 args = ap.parse_args()
 torch.set_num_threads(2)
@@ -36,7 +36,7 @@ def representation(rep):
     if rep == "tfidf":
         return sparse.load_npz("data/tfidf_train.npz").tocsr(), sparse.load_npz("data/tfidf_val.npz").tocsr(), sparse.load_npz("data/tfidf_test.npz").tocsr()
     if rep == "w2v":
-        # meilleure variante Word2Vec retenue par 05_word2vec.py (sur la validation)
+        # best Word2Vec variant selected by 05_word2vec.py (on validation)
         reg = pd.read_csv("results/registry.csv")
         r = reg[reg["representation"].str.startswith("Word2Vec") & (reg["level"] == 2)].sort_values("val_macro_f1").iloc[-1]
         Z = np.load(f"data/w2v_{json.loads(r['params'])['variant']}.npy")
@@ -48,10 +48,10 @@ def representation(rep):
     return sc.transform(Z[tr]).astype(np.float32), sc.transform(Z[va]).astype(np.float32), sc.transform(Z[te]).astype(np.float32)
 
 
-GRID = {"tfidf": [((256,), 0.5), ((256,), 0.2)],            # entrée de 111k dimensions : couche plus étroite
+GRID = {"tfidf": [((256,), 0.5), ((256,), 0.2)],            # 111k-dimensional input: narrower layer
         "w2v": [((512,), 0.5), ((512,), 0.2), ((512, 128), 0.5)],
         "roberta": [((512,), 0.5), ((512,), 0.2), ((512, 128), 0.5)]}
-BATCH = {"tfidf": 256, "w2v": 128, "roberta": 128}   # TF-IDF : lots plus grands (coût de la mise à jour des 28 M poids)
+BATCH = {"tfidf": 256, "w2v": 128, "roberta": 128}   # TF-IDF: larger batches (cost of updating the 28 M weights)
 reps = ["tfidf", "w2v", "roberta"] if args.rep == "all" else [args.rep]
 for rep in reps:
     Xtr, Xva, Xte = representation(rep)

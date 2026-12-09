@@ -1,11 +1,11 @@
-"""Évaluation comparative (section 4.4) à partir des prédictions sauvegardées (results/preds).
+"""Comparative evaluation (section 4.4) from the saved predictions (results/preds).
 
-Produit, dans reports/ :
-- tables/results_level2.md, results_level1.md : accuracy, macro-F1 avec IC 95 % (bootstrap), weighted-F1 ;
-- tables/paired_vs_best.md : différence de macro-F1 avec le meilleur modèle, IC 95 % apparié ;
-- tables/per_class_best.md : précision / rappel / F1 par classe de la meilleure configuration ;
-- tables/error_analysis.md : ambiguïté du label, confusions entre classes sœurs ;
-- figures/ : comparaison des modèles, matrice de confusion, F1 par classe, courbes.
+Produces, in reports/:
+- tables/results_level2.md, results_level1.md: accuracy, macro-F1 with 95 % CI (bootstrap), weighted-F1;
+- tables/paired_vs_best_*.md: macro-F1 difference with the best model, paired 95 % CI;
+- tables/per_class_best.md: per-class precision / recall / F1 of the best configuration;
+- tables/error_analysis.md: label ambiguity, confusions between sibling classes;
+- figures/: model comparison, confusion matrix, per-class F1, curves.
 """
 import json
 import pickle
@@ -57,7 +57,7 @@ def table(level):
                      "95% CI": f"[{np.percentile(f1s, 2.5):.3f}, {np.percentile(f1s, 97.5):.3f}]",
                      "weighted-F1": round(f1_score(yt, p, average="weighted"), 3)})
     T = pd.DataFrame(rows).sort_values("test macro-F1", ascending=False)
-    # meilleure configuration choisie sur la VALIDATION (pas sur le test)
+    # best configuration chosen on VALIDATION (not on test)
     best = T.dropna(subset=["val macro-F1"]).sort_values("val macro-F1").iloc[-1]["name"]
     pb = preds[best]; paired = []
     for name, p in preds.items():
@@ -71,9 +71,9 @@ def table(level):
 T2, P2, best2, preds2, (df, tr, va, te, y, le) = table(2)
 T2.to_markdown(TAB / "results_level2.md", index=False)
 P2[P2["name"] != best2].to_markdown(TAB / "paired_vs_best_level2.md", index=False)
-print(T2.to_string(index=False)); print("meilleure configuration (validation) :", best2); print(P2.to_string(index=False))
+print(T2.to_string(index=False)); print("best configuration (validation):", best2); print(P2.to_string(index=False))
 
-# Figure : comparaison représentations x modèles
+# Figure: comparison of representations x models
 T = T2[T2["name"] != "baseline (majority class)"].copy()
 lo = T["95% CI"].str.extract(r"\[(.*), (.*)\]").astype(float)
 fig, ax = plt.subplots(figsize=(9, 0.45 * len(T) + 1.5))
@@ -82,7 +82,7 @@ ax.barh(lab, T["test macro-F1"], xerr=[T["test macro-F1"] - lo[0], lo[1] - T["te
 ax.invert_yaxis(); ax.set_xlabel("test macro-F1 (95% bootstrap CI)"); ax.set_title("Level 2 (39 classes)")
 plt.tight_layout(); plt.savefig(FIG / "comparison_level2.png", dpi=150); plt.close()
 
-# Matrice de confusion et détail par classe de la meilleure configuration
+# Confusion matrix and per-class detail of the best configuration
 yt, pb = y[te], preds2[best2]
 codes = le.classes_
 parent = {int(c): int(p) for c, p in zip(df["y2"], df["y1"])}
@@ -110,7 +110,7 @@ for i, (f, n) in enumerate(zip(s["F1"], s["support"])):
     ax.text(f + .01, i, str(n), va="center", fontsize=6)
 plt.tight_layout(); plt.savefig(FIG / "per_class_f1_best.png", dpi=150); plt.close()
 
-# Analyse des erreurs : ambiguïté du label et classes sœurs (pour chaque modèle)
+# Error analysis: label ambiguity and sibling classes (for each model)
 all_y2 = df["all_y2"].values[te]
 ea = []
 for name, p in preds2.items():
@@ -125,7 +125,7 @@ for name, p in preds2.items():
 pd.DataFrame(ea).to_markdown(TAB / "error_analysis.md", index=False)
 print(pd.DataFrame(ea).to_string(index=False))
 
-# Pires confusions de la meilleure configuration
+# Worst confusions of the best configuration
 cmc = confusion_matrix(yt, pb)
 np.fill_diagonal(cmc, 0)
 top = np.dstack(np.unravel_index(np.argsort(cmc.ravel())[::-1][:12], cmc.shape))[0]
@@ -133,10 +133,10 @@ pd.DataFrame([{"true": names.get(int(codes[i])), "predicted": names.get(int(code
                "same root": "yes" if parent[int(codes[i])] == parent[int(codes[j])] else "no"} for i, j in top]
              ).to_markdown(TAB / "top_confusions_best.md", index=False)
 
-# Niveau 1
+# Level 1
 if (reg["level"] == 1).any():
     T1, P1, best1, preds1, (df1, _, _, te1, y1, le1) = table(1)
-    # ajout : prédictions de niveau 2 ramenées à leur racine (le modèle de niveau 2 fait-il mieux ?)
+    # extra: level-2 predictions mapped to their root (does the level-2 model do better?)
     rows = []
     for name in reg[reg["level"] == 2]["name"]:
         p2 = np.load(f"results/preds/{name}.npz")["pred_test"]
@@ -147,10 +147,10 @@ if (reg["level"] == 1).any():
     P1[P1["name"] != best1].to_markdown(TAB / "paired_vs_best_level1.md", index=False)
     pd.DataFrame(rows).to_markdown(TAB / "level2_mapped_to_level1.md", index=False)
     print(T1.to_string(index=False)); print(pd.DataFrame(rows).to_string(index=False))
-    # classement des représentations aux deux niveaux (meilleur modèle de chaque représentation, choisi sur validation)
+    # ranking of the representations at both levels (best model of each representation, chosen on validation)
     def ranking(T):
         T = T.dropna(subset=["val macro-F1"]).copy()
-        T = T[T["model"] != "Fine-tuned Transformer"]          # les trois représentations, à modèle comparable
+        T = T[T["model"] != "Fine-tuned Transformer"]          # the three representations, with comparable models
         T["rep"] = T["representation"].str.replace(r" \(.*", "", regex=True).replace({"RoBERTa": "RoBERTa"})
         return T.sort_values("val macro-F1").groupby("rep").tail(1).sort_values("test macro-F1", ascending=False)[
             ["rep", "name", "test macro-F1", "95% CI"]]
@@ -158,7 +158,7 @@ if (reg["level"] == 1).any():
     r2.to_markdown(TAB / "ranking_level2.md", index=False); r1.to_markdown(TAB / "ranking_level1.md", index=False)
     print(r2.to_string(index=False)); print(r1.to_string(index=False))
 
-# Courbes du MLP
+# MLP curves
 for f in sorted(Path("results/curves").glob("*.json")):
     c = json.load(open(f))
     fig, ax1 = plt.subplots(figsize=(6, 3.5)); ax1.plot(c["loss"], "b-", label="train loss"); ax1.set_xlabel("epoch"); ax1.set_ylabel("train loss", color="b")

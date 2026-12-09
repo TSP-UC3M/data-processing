@@ -1,17 +1,17 @@
-"""Embeddings contextuels (section 4.2, 3e représentation) : Transformer encodeur GELÉ.
+"""Contextual embeddings (section 4.2, 3rd representation): FROZEN encoder Transformer.
 
-- Texte brut (aucun prétraitement), un vecteur par document.
-- Token -> document : moyenne des états cachés de la dernière couche sur les vrais tokens
-  (masque d'attention ; <s> et </s> inclus), et aussi le vecteur <s> (équivalent [CLS]) pour comparaison.
-- Résumés de plus de 512 tokens (0,15 % du corpus) : fenêtres de 512 tokens qui se chevauchent
-  (stride 128), un embedding par fenêtre, puis moyenne des fenêtres du document.
-- Précision : fp32, ou bfloat16 (--bf16, CPU avec AMX). Dans ce dépôt, les 10 premiers blocs ont été
-  calculés en fp32 et les suivants en bf16 (cosinus moyen-pooling >= 0.9999 entre les deux sur un échantillon).
-- Calcul par blocs sauvegardés sur disque : le script peut être relancé et reprend où il s'était arrêté.
+- Raw text (no preprocessing), one vector per document.
+- Token -> document: mean of the last-layer hidden states over the real tokens
+  (attention mask; <s> and </s> included), and also the <s> vector (equivalent of [CLS]) for comparison.
+- Summaries longer than 512 tokens (0.15 % of the corpus): overlapping windows of 512 tokens
+  (stride 128), one embedding per window, then mean of the windows of the document.
+- Precision: fp32, or bfloat16 (--bf16, CPU with AMX). In this repository, the first 10 chunks were
+  computed in fp32 and the following ones in bf16 (mean-pooling cosine >= 0.9999 between both on a sample).
+- Computed in chunks saved to disk: the script can be restarted and resumes where it stopped.
 
-Usage :
-    py scripts/compute_contextual_embeddings.py --model models/roberta-base-spacy   # modèle converti (voir README)
-    py scripts/compute_contextual_embeddings.py --model roberta-base                # sur Colab, depuis le Hub
+Usage:
+    py scripts/05b_contextual_embeddings.py --model models/roberta-base-spacy   # converted model (see README)
+    py scripts/05b_contextual_embeddings.py --model roberta-base                # on Colab, from the Hub
 """
 import argparse
 import time
@@ -27,7 +27,7 @@ p.add_argument("--model", default="models/roberta-base-spacy")
 p.add_argument("--out", default="data/emb_roberta")
 p.add_argument("--batch", type=int, default=16)
 p.add_argument("--chunk", type=int, default=1024)
-p.add_argument("--bf16", action="store_true", help="autocast bfloat16 sur CPU (AMX) : environ 3x plus rapide, cosinus >= 0.9999 avec fp32")
+p.add_argument("--bf16", action="store_true", help="bfloat16 autocast on CPU (AMX): about 3x faster, cosine >= 0.9999 with fp32")
 args = p.parse_args()
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -64,11 +64,11 @@ for c0 in range(0, len(texts), args.chunk):
         M, C, w = embed(texts[b:min(b + args.batch, c0 + args.chunk, len(texts))])
         Ms.append(M); Cs.append(C); nw.append(w)
     np.savez(f, mean=np.vstack(Ms).astype(np.float32), cls=np.vstack(Cs).astype(np.float32), n_windows=np.concatenate(nw))
-    print(f"{c0 + len(np.concatenate(nw))}/{len(texts)} documents  ({time.time() - t:.0f}s pour ce bloc)", flush=True)
+    print(f"{c0 + len(np.concatenate(nw))}/{len(texts)} documents  ({time.time() - t:.0f}s for this chunk)", flush=True)
 
 files = sorted(out.glob("chunk_*.npz"))
 if sum(len(np.load(f)["mean"]) for f in files) == len(texts):
     np.save(f"{args.out}_mean.npy", np.vstack([np.load(f)["mean"] for f in files]))
     np.save(f"{args.out}_cls.npy", np.vstack([np.load(f)["cls"] for f in files]))
     nw = np.concatenate([np.load(f)["n_windows"] for f in files])
-    print("terminé ; documents découpés en plusieurs fenêtres :", int((nw > 1).sum()))
+    print("done; documents split into several windows:", int((nw > 1).sum()))

@@ -1,9 +1,9 @@
-"""Analyse exploratoire (section 4.1), avant tout traitement de langage.
+"""Exploratory analysis (section 4.1), before any language processing.
 
-Sorties (reports/) : tables/variables.md, tables/target_level2.md, tables/target_level1.md,
-tables/examples_by_class.md, tables/eda_summary.json ; figures/class_distribution.png,
+Outputs (reports/): tables/variables.md, tables/target_level2.md, tables/target_level1.md,
+tables/examples_by_class.md, tables/eda_summary.json; figures/class_distribution.png,
 figures/basic_stats.png, figures/top_terms.png, figures/wordcloud.png.
-Prérequis : py src/data.py (et py scripts/03_preprocess.py pour les termes fréquents).
+Requires: py src/data.py (and py scripts/03_preprocess.py for the frequent terms).
 """
 import json
 import pickle
@@ -25,13 +25,13 @@ names = pickle.load(open("data/class_names.pkl", "rb"))
 s = np.load("data/split_indices.npz")
 tr = s["train"]
 
-# 1. Description générale du fichier brut
+# 1. General description of the raw file
 desc = pd.DataFrame({"type": raw.dtypes.astype(str), "missing": raw.isna().sum(),
                      "missing %": (100 * raw.isna().mean()).round(1),
                      "example": [str(raw[c].dropna().iloc[0])[:45] for c in raw.columns]})
 desc.to_markdown(TAB / "variables.md")
 
-# 2. Cible
+# 2. Target
 n_codes = raw["euroSciVocCode"].fillna("[]").map(lambda c: len(re.findall(r"\d+", str(c))))
 summary = {"projects": len(raw), "variables": raw.shape[1], "projects_without_code": int((n_codes == 0).sum()),
            "projects_kept": len(df), "kept_%": round(100 * len(df) / len(raw), 2),
@@ -58,14 +58,14 @@ ax.set_title(f"Level-2 target: {len(vc)} classes\n(majority class = {100 * vc.il
 from matplotlib.patches import Patch  # noqa: E402
 ax.legend(handles=[Patch(color=c, label=r) for r, c in colors.items()], fontsize=7, loc="lower right", title="level-1 root"); plt.tight_layout(); plt.savefig(FIG / "class_distribution.png", dpi=150); plt.close()
 
-# 3. Statistiques simples
+# 3. Basic statistics
 fig, axs = plt.subplots(1, 3, figsize=(15, 4))
 df["summary"].str.split().map(len).plot.hist(bins=60, ax=axs[0], color="#3b82c4"); axs[0].set_title("summary length (words)")
 pd.to_datetime(df["startDate"]).dt.year.value_counts().sort_index().plot.bar(ax=axs[1], color="#3b82c4"); axs[1].set_title("projects per start year")
 df["coordinatorCountry"].value_counts().head(15).plot.bar(ax=axs[2], color="#3b82c4"); axs[2].set_title("top-15 coordinating countries")
 plt.tight_layout(); plt.savefig(FIG / "basic_stats.png", dpi=150); plt.close()
 
-# 4. Analyse préliminaire du texte (sur les lemmes de 03_preprocess.py)
+# 4. Preliminary text analysis (on the lemmas of 03_preprocess.py)
 tokens = pickle.load(open("data/tokens.pkl", "rb"))
 cnt = Counter(t for d in tokens for t in d)
 dfreq = Counter(t for d in tokens for t in set(d))
@@ -77,8 +77,8 @@ plt.title("30 most frequent lemmas (after stopword removal)"); plt.tight_layout(
 from wordcloud import WordCloud  # noqa: E402
 WordCloud(width=1400, height=700, background_color="white", random_state=0).generate_from_frequencies(cnt).to_file(FIG / "wordcloud.png")
 
-# Exemples par classe (un par racine, début du résumé)
+# Examples by class (one per root, start of the summary)
 ex = df.groupby("y1").head(1)
 pd.DataFrame({"level 1": ex["y1"].map(names), "level 2 (label)": ex["y2"].map(names), "title": ex["title"].str[:70],
               "summary (start)": ex["summary"].str[:160] + "…"}).to_markdown(TAB / "examples_by_class.md", index=False)
-print("EDA terminée")
+print("EDA done")

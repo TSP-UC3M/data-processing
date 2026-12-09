@@ -1,14 +1,14 @@
-"""Représentation Word2Vec (moyenne des vecteurs de mots) + régression logistique, niveau 2.
+"""Word2Vec representation (average of the word vectors) + logistic regression, level 2.
 
-Deux variantes, comparées sur la validation (annexe A.3 de l'énoncé) :
-- "trained"   : Word2Vec skip-gram entraîné sur les lemmes du TRAIN uniquement (dim 300, fenêtre 5,
-                min_count 5, 10 époques). Mots absents du vocabulaire (OOV) : ignorés.
-- "glove"     : vecteurs pré-entraînés GloVe 300d (Wikipedia + Gigaword, 6 milliards de tokens), via
-                gensim-data. Appliqués aux mêmes lemmes ; OOV ignorés et comptés.
-Pour chacune : moyenne simple et moyenne pondérée par l'IDF (IDF calculé sur le train).
-Le document sans aucun mot connu reçoit le vecteur nul (et on rapporte combien il y en a).
-Les vecteurs sont standardisés (StandardScaler ajusté sur le train) avant la régression logistique.
-Sorties : data/w2v_<variante>.npy, results/w2v_grid.csv, results/w2v_oov.json, results/preds/w2v_*.npz
+Two variants, compared on validation (appendix A.3 of the statement):
+- "trained"   : skip-gram Word2Vec trained on the TRAIN lemmas only (dim 300, window 5,
+                min_count 5, 10 epochs). Out-of-vocabulary (OOV) words: ignored.
+- "glove"     : pretrained GloVe 300d vectors (Wikipedia + Gigaword, 6 billion tokens), via
+                gensim-data. Applied to the same lemmas; OOV words ignored and counted.
+For each one: plain mean and IDF-weighted mean (IDF computed on the training set).
+A document without any known word gets the zero vector (and we report how many there are).
+Vectors are standardized (StandardScaler fitted on train) before the logistic regression.
+Outputs: data/w2v_<variant>.npy, results/w2v_grid.csv, results/w2v_oov.json, results/preds/w2v_*.npz
 """
 import json
 import pickle
@@ -30,10 +30,10 @@ GLOVE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("models/glove-wiki-giga
 df, (tr, va, te), y, le = load(level=2)
 tokens = pickle.load(open("data/tokens.pkl", "rb"))
 
-# IDF du train (pour la moyenne pondérée)
+# IDF of the training set (for the weighted mean)
 idf_vec = TfidfVectorizer(analyzer=lambda d: d, min_df=1).fit([tokens[i] for i in tr])
 idf = dict(zip(idf_vec.get_feature_names_out(), idf_vec.idf_))
-IDF_MAX = float(max(idf.values()))      # poids des mots absents du train (les plus rares)
+IDF_MAX = float(max(idf.values()))      # weight of words absent from train (the rarest)
 
 
 def doc_matrix(kv, weighted):
@@ -53,9 +53,9 @@ def doc_matrix(kv, weighted):
 t = time.time()
 w2v = Word2Vec([tokens[i] for i in tr], vector_size=300, window=5, min_count=5, sg=1, epochs=10,
                workers=2, seed=SEED).wv
-print(f"Word2Vec entraîné : vocabulaire {len(w2v)} mots, {time.time() - t:.0f}s", flush=True)
+print(f"Word2Vec trained: vocabulary of {len(w2v)} words, {time.time() - t:.0f}s", flush=True)
 glove = KeyedVectors.load_word2vec_format(GLOVE, binary=False, no_header=False)
-print(f"GloVe : vocabulaire {len(glove)} mots", flush=True)
+print(f"GloVe: vocabulary of {len(glove)} words", flush=True)
 
 grid, oov = [], {}
 best = {}

@@ -1,6 +1,6 @@
-"""Embeddings contextuels (RoBERTa-base gelé) + régression logistique, niveau 2.
-Compare les deux façons de passer des tokens au document : moyenne des tokens ("mean") et vecteur <s> ("cls").
-Prérequis : scripts/compute_contextual_embeddings.py (data/emb_roberta_{mean,cls}.npy).
+"""Contextual embeddings (frozen RoBERTa-base) + logistic regression, level 2.
+Compares the two ways of going from tokens to the document: mean of the tokens ("mean") and <s> vector ("cls").
+Requires: scripts/05b_contextual_embeddings.py (data/emb_roberta_{mean,cls}.npy).
 """
 import sys
 from pathlib import Path
@@ -15,7 +15,7 @@ from src.experiment import SEED, load, macro_f1, save  # noqa: E402
 
 import argparse  # noqa: E402
 ap = argparse.ArgumentParser()
-ap.add_argument("--emb", default="data/emb_roberta", help="préfixe des fichiers d'embeddings (_mean.npy, _cls.npy)")
+ap.add_argument("--emb", default="data/emb_roberta", help="prefix of the embedding files (_mean.npy, _cls.npy)")
 ap.add_argument("--name", default="roberta_logreg")
 ap.add_argument("--label", default="RoBERTa (frozen)")
 args = ap.parse_args()

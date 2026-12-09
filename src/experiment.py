@@ -1,8 +1,8 @@
-"""Outils communs à toutes les expériences : labels, partition figée, sauvegarde des prédictions.
+"""Tools shared by all experiments: labels, frozen split, saving of predictions.
 
-Chaque expérience enregistre ses prédictions de validation et de test dans results/preds/<nom>.npz
-et une ligne dans results/registry.csv. L'évaluation finale (scripts/10_evaluate.py) ne relit que ces
-fichiers : toutes les comparaisons portent donc exactement sur les mêmes documents de test.
+Each experiment saves its validation and test predictions in results/preds/<name>.npz
+and one row in results/registry.csv. The final evaluation (scripts/10_evaluate.py) only reads these
+files: all comparisons are therefore made on exactly the same test documents.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ RESULTS = Path("results")
 
 
 def load(level: int = 2):
-    """Renvoie df, indices (train, val, test), y encodé 0..M-1, encodeur, noms des classes."""
+    """Return df, the (train, val, test) indices, y encoded as 0..M-1 and the label encoder (fitted on train)."""
     df = pd.read_pickle("data/dataset.pkl")
     s = np.load("data/split_indices.npz")
     tr, va, te = s["train"], s["val"], s["test"]

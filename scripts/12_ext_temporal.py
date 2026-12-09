@@ -1,12 +1,12 @@
-"""Extension B (analyse courte) : un classifieur entraîné sur les projets anciens marche-t-il sur les récents ?
+"""Extension B (short analysis): does a classifier trained on older projects work on recent ones?
 
-Partition temporelle (par année de début du projet) :
-  train = 2014-2017, validation = 2018, test = 2020-2023 ; 2019 est laissé de côté (année tampon).
-Contrôle : partition ALÉATOIRE de mêmes tailles, tirée parmi les mêmes projets (2014-2018 et 2020-2023).
-Même protocole des deux côtés : TF-IDF réajusté sur le train de la partition, régression logistique (C choisi
-sur la validation de la partition) ; RoBERTa gelé + régression logistique.
-On mesure aussi la dérive du vocabulaire (part des tokens du test absents du vocabulaire du train).
-Sorties : reports/tables/ext_temporal.md, reports/figures/ext_temporal_*.png, results/ext_temporal.json
+Temporal split (by project start year):
+  train = 2014-2017, validation = 2018, test = 2020-2023; 2019 is left out (buffer year).
+Control: RANDOM split of the same sizes, drawn from the same projects (2014-2018 and 2020-2023).
+Same protocol on both sides: TF-IDF refitted on the training part of the split, logistic regression (C chosen
+on the validation part of the split); frozen RoBERTa + logistic regression.
+Vocabulary drift is also measured (share of test tokens absent from the training vocabulary).
+Outputs: reports/tables/ext_temporal.md, reports/figures/ext_temporal_*.png, results/ext_temporal.json
 """
 import json
 import pickle
@@ -38,7 +38,7 @@ tr_t = np.where(year <= 2017)[0]; va_t = np.where(year == 2018)[0]; te_t = np.wh
 pool = np.concatenate([tr_t, va_t, te_t])
 rng = np.random.default_rng(SEED); perm = rng.permutation(pool)
 tr_r, va_r, te_r = perm[:len(tr_t)], perm[len(tr_t):len(tr_t) + len(va_t)], perm[len(tr_t) + len(va_t):]
-print("tailles train / val / test :", len(tr_t), len(va_t), len(te_t))
+print("train / val / test sizes:", len(tr_t), len(va_t), len(te_t))
 
 
 def run(tr, va, te, split):
@@ -72,9 +72,9 @@ res_t, oov_t = run(tr_t, va_t, te_t, "temporal (train ≤2017, test ≥2020)")
 res_r, oov_r = run(tr_r, va_r, te_r, "random (same sizes)")
 T = pd.DataFrame([{k: v for k, v in r.items() if k != "_per_class"} for r in res_t + res_r])
 T.to_markdown(TAB / "ext_temporal.md", index=False)
-print(T.to_string(index=False)); print("OOV unigrammes du test : temporel %.3f, aléatoire %.3f" % (oov_t, oov_r))
+print(T.to_string(index=False)); print("test unigram OOV: temporal %.3f, random %.3f" % (oov_t, oov_r))
 
-# Classes qui se dégradent le plus (TF-IDF)
+# Classes that degrade the most (TF-IDF)
 pc_t, pc_r = res_t[0]["_per_class"], res_r[0]["_per_class"]
 d = pd.DataFrame({"random F1": pd.Series(pc_r), "temporal F1": pd.Series(pc_t)}).dropna()
 d["drop"] = d["random F1"] - d["temporal F1"]
@@ -87,12 +87,12 @@ for k, rep in enumerate(["TF-IDF", "RoBERTa (frozen)"]):
 ax.set_xticks(x, ["random split", "temporal split\n(train ≤2017, test ≥2020)"]); ax.set_ylabel("test macro-F1"); ax.legend()
 ax.set_title("Does a classifier trained on older projects work on newer ones?")
 plt.tight_layout(); plt.savefig(FIG / "ext_temporal.png", dpi=150); plt.close()
-# Dérive des labels (distance en variation totale entre distributions de classes) et termes nouveaux
+# Label shift (total variation distance between class distributions) and new terms
 pa = df["y2"].iloc[tr_t].value_counts(normalize=True); pb = df["y2"].iloc[te_t].value_counts(normalize=True)
 tv = 0.5 * (pb.reindex(pa.index.union(pb.index)).fillna(0) - pa.reindex(pa.index.union(pb.index)).fillna(0)).abs().sum()
 tok = pickle.load(open("data/tokens.pkl", "rb"))
 covid = {w: [int(sum(w in set(tok[i]) for i in idx)) for idx in (tr_t, te_t)] for w in ("covid", "coronavirus", "pandemic", "sars")}
-print("distance de variation totale des labels :", round(tv, 3), "| documents contenant (train, test) :", covid)
+print("label total variation distance:", round(tv, 3), "| documents containing (train, test):", covid)
 json.dump({"oov_temporal": oov_t, "oov_random": oov_r, "sizes": [len(tr_t), len(va_t), len(te_t)],
            "label_shift_total_variation": tv, "covid_terms_docs_train_test": covid},
           open("results/ext_temporal.json", "w"), indent=1)

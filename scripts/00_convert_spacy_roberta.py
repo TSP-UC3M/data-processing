@@ -1,14 +1,14 @@
-"""Convertit le RoBERTa-base contenu dans spaCy en_core_web_trf 3.8.0 en modèle Hugging Face.
+"""Convert the RoBERTa-base contained in spaCy en_core_web_trf 3.8.0 into a Hugging Face model.
 
-Pourquoi : le Hub Hugging Face n'était pas accessible depuis la machine d'exécution ; le seul Transformer
-pré-entraîné disponible était celui du paquet spaCy (releases GitHub de explosion/spacy-models).
-Attention : spaCy a ajusté ces poids pour le tagging, le parsing et la NER (OntoNotes) ; ce n'est donc
-pas exactement le checkpoint original `roberta-base`.
+Why: the Hugging Face Hub was not reachable from the machine used to run the project; the only pretrained
+Transformer available was the one of the spaCy package (GitHub releases of explosion/spacy-models).
+Warning: spaCy fine-tuned these weights for tagging, parsing and NER (OntoNotes); this is therefore
+not exactly the original `roberta-base` checkpoint.
 
-Préparation (PowerShell) :
+Preparation (PowerShell):
     Invoke-WebRequest https://github.com/explosion/spacy-models/releases/download/en_core_web_trf-3.8.0/en_core_web_trf-3.8.0-py3-none-any.whl -OutFile trf.whl
-    Expand-Archive trf.whl models/trf          # (un .whl est un .zip ; renommer en .zip si besoin)
-Sortie : models/roberta-base-spacy/ (config, poids safetensors, tokenizer), utilisable par
+    Expand-Archive trf.whl models/trf          # (a .whl is a .zip; rename it to .zip if needed)
+Output: models/roberta-base-spacy/ (config, safetensors weights, tokenizer), usable with
 AutoModel.from_pretrained / AutoTokenizer.from_pretrained.
 """
 import json
@@ -30,7 +30,7 @@ bpe = [n for n in model.walk() if n.name == "byte_bpe_encoder"][0].attrs["byte_b
 cur = [n for n in model.walk() if n.shims][0].shims[0]._model.eval()
 sd = cur.state_dict()
 
-# 1. Tokenizer : vocabulaire et fusions BPE du modèle spaCy -> RobertaTokenizerFast
+# 1. Tokenizer: vocabulary and BPE merges of the spaCy model -> RobertaTokenizerFast
 json.dump(bpe.vocab, open(OUT / "vocab.json", "w"))
 with open(OUT / "merges.txt", "w") as f:
     f.write("#version: 0.2\n")
@@ -42,7 +42,7 @@ tok = RobertaTokenizerFast(tokenizer_object=bt._tokenizer, bos_token="<s>", eos_
                            cls_token="<s>", unk_token="<unk>", pad_token="<pad>", mask_token="<mask>", model_max_length=512)
 tok.save_pretrained(OUT)
 
-# 2. Poids : curated-transformers -> nommage Hugging Face (q, k, v concaténés dans mha.input)
+# 2. Weights: curated-transformers -> Hugging Face names (q, k, v concatenated in mha.input)
 cfg = RobertaConfig(vocab_size=50265, hidden_size=768, num_hidden_layers=12, num_attention_heads=12, intermediate_size=3072,
                     max_position_embeddings=514, type_vocab_size=1, layer_norm_eps=1e-5, pad_token_id=1, bos_token_id=0, eos_token_id=2)
 hf = RobertaModel(cfg, add_pooling_layer=False)
@@ -65,10 +65,10 @@ for i in range(12):
 print(hf.load_state_dict(new, strict=True))
 hf.eval().save_pretrained(OUT)
 
-# 3. Vérification : mêmes états cachés que le modèle spaCy sur un texte
+# 3. Check: same hidden states as the spaCy model on a sample text
 text = "This project develops photovoltaic cells with perovskite materials for low-cost solar energy."
 ids = tok(text, return_tensors="pt")["input_ids"]
-assert ids[0, 1:-1].tolist() == bpe.encode_as_ids(text), "tokenisation différente"
+assert ids[0, 1:-1].tolist() == bpe.encode_as_ids(text), "different tokenization"
 with torch.no_grad():
     diff = (hf(ids).last_hidden_state - cur(ids, AttentionMask(torch.ones_like(ids, dtype=torch.bool))).all_outputs[-1]).abs().max()
-print(f"écart maximal avec le modèle spaCy : {diff:.2e}")   # observé : 8e-06
+print(f"maximum difference with the spaCy model: {diff:.2e}")   # observed: 8e-06

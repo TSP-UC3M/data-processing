@@ -1,6 +1,6 @@
-"""Niveau 1 (6 classes, section 4.4) : on refait, au niveau 1, la MEILLEURE configuration de chaque
-représentation (choisie sur la validation au niveau 2), avec exactement les mêmes hyperparamètres,
-puis on regarde si le classement des trois représentations change avec la granularité.
+"""Level 1 (6 classes, section 4.4): the BEST configuration of each representation
+(chosen on validation at level 2) is rerun at level 1 with exactly the same hyperparameters,
+to see whether the ranking of the three representations changes with the granularity.
 """
 import json
 import sys
@@ -29,7 +29,7 @@ def features(row):
         return tuple(sparse.load_npz(f"data/tfidf_{n}.npz").tocsr() for n in ("train", "val", "test"))
     if row["rep"] == "Word2Vec":
         variant = p.get("variant") or json.loads(reg.set_index("name").loc["w2v_trained_logreg", "params"])["variant"]
-        if row["model"] == "mlp_pytorch":   # le MLP utilise la meilleure variante Word2Vec (voir 07_mlp.py)
+        if row["model"] == "mlp_pytorch":   # the MLP uses the best Word2Vec variant (see 07_mlp.py)
             r = reg[reg["representation"].str.startswith("Word2Vec") & (reg["model"] == "logreg")].sort_values("val_macro_f1").iloc[-1]
             variant = json.loads(r["params"])["variant"]
         Z = np.load(f"data/w2v_{variant}.npy")
@@ -43,7 +43,7 @@ def features(row):
 for rep, g in reg2.groupby("rep"):
     row = g.sort_values("val_macro_f1").iloc[-1]
     p = json.loads(row["params"]); Xtr, Xva, Xte = features(row)
-    print(rep, "-> meilleure configuration niveau 2 :", row["name"], p, flush=True)
+    print(rep, "-> best level-2 configuration:", row["name"], p, flush=True)
     if row["model"] == "mlp_pytorch":
         _, predict, curves, ep = train_mlp(Xtr, y1[tr], Xva, y1[va], len(le1.classes_), hidden=tuple(p["hidden"]),
                                            dropout=p["dropout"], lr=p["lr"], weight_decay=p["weight_decay"],

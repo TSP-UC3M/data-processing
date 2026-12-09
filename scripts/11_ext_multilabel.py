@@ -1,16 +1,16 @@
-"""Extension A : le problème tel qu'il est (multi-label) et la part d'ambiguïté du label.
+"""Extension A: the problem as it really is (multi-label) and the share of label ambiguity.
 
-Questions :
-1. Combien coûte la simplification « un seul label » ? Plafond théorique : un modèle qui connaîtrait
-   parfaitement les domaines d'un projet, mais pas lequel est « le premier », aurait une accuracy
-   attendue de E[1 / nombre de domaines].
-2. Label « premier terme » contre label « domaine majoritaire » : combien de labels changent, et
-   le classement des représentations en dépend-il ?
-3. Classification multi-label : one-vs-rest (une régression logistique par domaine) sur TF-IDF et sur
-   RoBERTa ; seuil global choisi sur la validation (micro-F1) ; au moins un domaine prédit par projet.
-   Métriques : subset accuracy, Hamming loss, F1 micro / macro / par échantillon.
-Même partition train / validation / test que le projet de base.
-Sorties : reports/tables/ext_multilabel*.md, reports/figures/ext_multilabel_*.png, results/ext_multilabel.json
+Questions:
+1. What does the "single label" simplification cost? Theoretical ceiling: a model that perfectly knew
+   the areas of a project, but not which one is "the first", would have an expected accuracy
+   of E[1 / number of areas].
+2. "First term" label vs "majority area" label: how many labels change, and does
+   the ranking of the representations depend on it?
+3. Multi-label classification: one-vs-rest (one logistic regression per area) on TF-IDF and on
+   RoBERTa; global threshold chosen on validation (micro-F1); at least one area predicted per project.
+   Metrics: subset accuracy, Hamming loss, micro / macro / samples F1.
+Same train / validation / test split as the basic project.
+Outputs: reports/tables/ext_multilabel*.md, reports/figures/ext_multilabel_*.png, results/ext_multilabel.json
 """
 import ast
 import json
@@ -38,13 +38,13 @@ df, (tr, va, te), y, le = load(level=2)
 areas = df["all_y2"].values
 out = {}
 
-# ---- 1. Plafond et cardinalité
+# ---- 1. Ceiling and cardinality
 n_areas = np.array([len(a) for a in areas])
 out["mean_areas_per_project"] = float(n_areas.mean())
 out["ceiling_expected_accuracy_if_order_unknown_test"] = float(np.mean(1 / n_areas[te]))
-print("plafond E[1/n] (test) :", round(out["ceiling_expected_accuracy_if_order_unknown_test"], 3))
+print("ceiling E[1/n] (test):", round(out["ceiling_expected_accuracy_if_order_unknown_test"], 3))
 
-# ---- 2. Label majoritaire (domaine de niveau 2 le plus fréquent parmi les termes ; égalité -> le premier)
+# ---- 2. Majority label (most frequent level-2 area among the terms; tie -> the first one)
 codes_raw = pd.read_excel("data/projects.xlsx").set_index("projectID").loc[df["projectID"], "euroSciVocCode"].values
 path, _ = build_hierarchy(pd.read_excel("data/SciVocCodes.xlsx"))
 
@@ -58,18 +58,18 @@ def majority(cell):
 y2_major = np.array([majority(c) for c in codes_raw])
 changed = y2_major != df["y2"].values
 out["labels_changed_by_majority_rule_%"] = float(100 * changed.mean())
-print("labels modifiés par la règle majoritaire :", round(100 * changed.mean(), 1), "%")
+print("labels changed by the majority rule:", round(100 * changed.mean(), 1), "%")
 
-# ---- représentations (mêmes que le projet de base)
+# ---- representations (same as in the basic project)
 X = {"TF-IDF": tuple(sparse.load_npz(f"data/tfidf_{n}.npz").tocsr() for n in ("train", "val", "test"))}
 Z = np.load("data/emb_roberta_mean.npy"); sc = StandardScaler().fit(Z[tr])
 X["RoBERTa (frozen)"] = (sc.transform(Z[tr]), sc.transform(Z[va]), sc.transform(Z[te]))
 C_best = {}
-reg = pd.read_csv("results/registry.csv").set_index("name")   # C retenus au niveau 2 (régression logistique)
+reg = pd.read_csv("results/registry.csv").set_index("name")   # C selected at level 2 (logistic regression)
 C_best["TF-IDF"] = json.loads(reg.loc["tfidf_logreg", "params"])["C"]
 C_best["RoBERTa (frozen)"] = json.loads(reg.loc["roberta_logreg", "params"])["C"]
 
-# single-label : label « premier » vs label « majoritaire »
+# single-label: "first" label vs "majority" label
 rows = []
 ym = np.array([np.searchsorted(le.classes_, c) if c in set(le.classes_) else -1 for c in y2_major])
 for rep, (Xtr, Xva, Xte) in X.items():
@@ -93,7 +93,7 @@ for rep, (Xtr, Xva, Xte) in X.items():
 
     def decide(P, t):
         D = (P >= t).astype(int)
-        D[np.arange(len(P)), P.argmax(1)] = 1          # au moins un domaine par projet
+        D[np.arange(len(P)), P.argmax(1)] = 1          # at least one area per project
         return D
     ts = np.round(np.arange(0.1, 0.61, 0.025), 3)
     f_val = [f1_score(Y[va], decide(Pva, t), average="micro") for t in ts]

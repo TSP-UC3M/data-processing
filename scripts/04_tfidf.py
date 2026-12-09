@@ -1,9 +1,9 @@
-"""Représentation TF-IDF + modèles scikit-learn (régression logistique, SVM linéaire), niveau 2.
+"""TF-IDF representation + scikit-learn models (logistic regression, linear SVM), level 2.
 
-Protocole : vectoriseur ajusté sur le TRAIN ; réglages du vectoriseur puis hyperparamètres des modèles
-choisis sur la VALIDATION (macro-F1) ; le test n'est évalué qu'une fois, pour les configurations retenues.
-Sorties : results/preds/tfidf_*.npz, results/registry.csv, results/tfidf_grid.csv,
-          data/tfidf_{train,val,test}.npz (matrices réutilisées par le MLP), reports/tables/tfidf_top_terms.md
+Protocol: vectorizer fitted on TRAIN; vectorizer settings, then model hyperparameters,
+chosen on VALIDATION (macro-F1); the test set is evaluated only once, for the selected configurations.
+Outputs: results/preds/tfidf_*.npz, results/registry.csv, results/tfidf_grid.csv,
+         data/tfidf_{train,val,test}.npz (matrices reused by the MLP), reports/tables/tfidf_top_terms.md
 """
 import json
 import pickle
@@ -32,7 +32,7 @@ def vectorize(min_df, max_df, ngram):
     return vec, vec.fit_transform(docs[tr]), vec.transform(docs[va]), vec.transform(docs[te])
 
 
-# 1. Réglage du vectoriseur (modèle fixe : SVM linéaire, C = 0.1, rapide)
+# 1. Vectorizer tuning (fixed model: linear SVM, C = 0.1, fast)
 best = None
 for min_df, max_df, ngram in [(5, 0.5, (1, 1)), (2, 0.5, (1, 1)), (10, 0.5, (1, 1)), (5, 0.2, (1, 1)), (5, 0.5, (1, 2))]:
     t = time.time()
@@ -44,13 +44,13 @@ for min_df, max_df, ngram in [(5, 0.5, (1, 1)), (2, 0.5, (1, 1)), (10, 0.5, (1, 
     if best is None or f1 > best[0]:
         best = (f1, (min_df, max_df, ngram), vec, Xtr, Xva, Xte)
 f1, cfg, vec, Xtr, Xva, Xte = best
-print("vectoriseur retenu :", cfg, "| vocabulaire", len(vec.vocabulary_), "| densité %.4f" % (Xtr.nnz / np.prod(Xtr.shape)))
+print("selected vectorizer:", cfg, "| vocabulary", len(vec.vocabulary_), "| density %.4f" % (Xtr.nnz / np.prod(Xtr.shape)))
 for n, X in (("train", Xtr), ("val", Xva), ("test", Xte)):
     sparse.save_npz(f"data/tfidf_{n}.npz", X)
 json.dump({"min_df": cfg[0], "max_df": cfg[1], "ngram_range": cfg[2], "vocab": len(vec.vocabulary_)},
           open("results/tfidf_vectorizer.json", "w"))
 
-# 2. Hyperparamètres des modèles sur ce vectoriseur
+# 2. Model hyperparameters on this vectorizer
 models = {
     "logreg": (lambda C, cw: LogisticRegression(C=C, class_weight=cw, max_iter=3000, random_state=SEED),
                [(C, cw) for C in (3, 10, 30, 100) for cw in ("balanced", None)]),
@@ -69,7 +69,7 @@ for mname, (make, grid) in models.items():
     proba = m.predict_proba(Xte) if hasattr(m, "predict_proba") else None
     save(f"tfidf_{mname}", 2, "TF-IDF", mname, {"C": C, "class_weight": cw, "vectorizer": cfg},
          y[va], m.predict(Xva), y[te], m.predict(Xte), proba)
-    if mname == "logreg":   # termes les plus influents par classe (pour l'analyse et l'extension)
+    if mname == "logreg":   # most influential terms per class (for the analysis and the extension)
         terms = np.array(vec.get_feature_names_out())
         names = pickle.load(open("data/class_names.pkl", "rb")) if Path("data/class_names.pkl").exists() else {}
         rows = [(names.get(int(c), str(c)), ", ".join(terms[np.argsort(m.coef_[k])[::-1][:12]]))

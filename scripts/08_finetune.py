@@ -1,18 +1,18 @@
-"""Fine-tuning d'un Transformer pré-entraîné avec Hugging Face Transformers (section 4.3).
+"""Fine-tuning of a pretrained Transformer with Hugging Face Transformers (section 4.3).
 
-Contrairement à 06_contextual.py (Transformer GELÉ, extracteur de features), ici les poids du modèle
-sont mis à jour pour la tâche : RobertaForSequenceClassification (tête linéaire sur le token <s>),
-entropie croisée, AdamW, Trainer de Hugging Face.
+Unlike 06_contextual.py (FROZEN Transformer, feature extractor), here the weights of the model
+are updated for the task: RobertaForSequenceClassification (linear head on the <s> token),
+cross-entropy, AdamW, Hugging Face Trainer.
 
-Deux profils :
-- --profile colab (configuration de référence, GPU) : tout le train, max_length 512, 3 époques, lr 2e-5,
-  meilleure époque choisie sur la validation (macro-F1). C'est ce que demande l'énoncé ; voir
-  notebooks/finetune_colab.ipynb.
-- --profile cpu (version réduite, exécutable sans GPU) : 6 000 documents du train (stratifiés),
-  max_length 256, embeddings et 6 premières couches gelés (les 6 dernières couches et la tête sont
-  entraînées), 2 époques, calcul en bfloat16 (AMX) ; validation sur un sous-échantillon aléatoire de 1 000 documents. Résultat à interpréter comme
-  une borne basse : il est rapporté comme tel dans le README.
-Sorties : results/preds/finetune_<profile>.npz + ligne dans results/registry.csv
+Two profiles:
+- --profile colab (reference configuration, GPU): all training documents, max_length 512, 3 epochs, lr 2e-5,
+  best epoch chosen on validation (macro-F1). This is what the statement asks for; see
+  notebooks/transformers_colab.ipynb.
+- --profile cpu (reduced version, runs without a GPU): 6,000 training documents (stratified),
+  max_length 256, embeddings and first 6 layers frozen (the last 6 layers and the head are
+  trained), 2 epochs, bfloat16 computation (AMX); validation on a random subsample of 1,000 documents. The result
+  is to be read as a lower bound: it is reported as such in the README.
+Outputs: results/preds/finetune_<profile>.npz + one row in results/registry.csv
 """
 import argparse
 import sys
@@ -28,7 +28,7 @@ from src.experiment import SEED, load, macro_f1, save  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--profile", choices=["cpu", "colab"], default="cpu")
-ap.add_argument("--model", default="models/roberta-base-spacy")   # sur Colab : "roberta-base"
+ap.add_argument("--model", default="models/roberta-base-spacy")   # on Colab: "roberta-base"
 args = ap.parse_args()
 P = {"cpu": dict(n_train=6000, max_length=256, epochs=2, lr=5e-5, batch=16, freeze_layers=6),
      "colab": dict(n_train=None, max_length=512, epochs=3, lr=2e-5, batch=16, freeze_layers=0)}[args.profile]
@@ -53,7 +53,7 @@ if P["freeze_layers"]:
         for prm in layer.parameters():
             prm.requires_grad = False
 n_train_par = sum(p.numel() for p in model.parameters() if p.requires_grad)
-print(f"profil {args.profile} : {len(idx_tr)} documents d'entraînement, paramètres entraînables {n_train_par:,}", flush=True)
+print(f"profile {args.profile}: {len(idx_tr)} training documents, trainable parameters {n_train_par:,}", flush=True)
 
 
 def ds(idx):
@@ -66,7 +66,7 @@ def metrics(p):
     return {"macro_f1": macro_f1(p.label_ids, pred), "accuracy": float((pred == p.label_ids).mean())}
 
 
-# validation pendant l'entraînement : sous-échantillon aléatoire de 1 000 documents (profil cpu) ou tout (colab)
+# validation during training: random subsample of 1,000 documents (cpu profile) or all of it (colab)
 idx_va_monitor = va if args.profile == "colab" else np.sort(np.random.default_rng(SEED).choice(va, 1000, replace=False))
 targs = TrainingArguments(f"models/finetune_{args.profile}", num_train_epochs=P["epochs"], learning_rate=P["lr"],
                           per_device_train_batch_size=P["batch"], per_device_eval_batch_size=32, warmup_steps=0.1,
@@ -76,7 +76,7 @@ targs = TrainingArguments(f"models/finetune_{args.profile}", num_train_epochs=P[
 trainer = Trainer(model=model, args=targs, train_dataset=ds(idx_tr), eval_dataset=ds(idx_va_monitor),
                   data_collator=DataCollatorWithPadding(tok), compute_metrics=metrics)
 t = time.time(); trainer.train(); t_train = time.time() - t
-va_eval = va if args.profile == "colab" else idx_va_monitor   # profil cpu : validation réduite (coût)
+va_eval = va if args.profile == "colab" else idx_va_monitor   # cpu profile: reduced validation (cost)
 pred_va = trainer.predict(ds(va_eval)).predictions.argmax(-1)
 pred_te_out = trainer.predict(ds(te))
 save(f"finetune_{args.profile}", 2, "RoBERTa (fine-tuned)", "transformer_finetune",

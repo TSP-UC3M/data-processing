@@ -1,6 +1,6 @@
-"""Réseau de neurones PyTorch (MLP) avec early stopping sur la validation.
+"""PyTorch neural network (MLP) with early stopping on the validation set.
 
-Utilisé par scripts/07_mlp.py pour les trois représentations. Le test n'est jamais vu ici.
+Used by scripts/07_mlp.py for the three representations. The test set is never seen here.
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from torch import nn
 
 
 class SparseInputLinear(nn.Linear):
-    """Première couche qui accepte une entrée creuse (TF-IDF) : produit creux x dense, sans densifier."""
+    """First layer that accepts a sparse input (TF-IDF): sparse x dense product, without densifying."""
 
     def forward(self, x):
         if x.is_sparse:
@@ -23,11 +23,11 @@ class SparseInputLinear(nn.Linear):
 
 def train_mlp(X_tr, y_tr, X_val, y_val, n_classes, hidden=(512,), dropout=0.3, lr=1e-3, weight_decay=1e-4,
               epochs=60, batch_size=128, patience=5, seed=42):
-    """Entraîne un MLP [Linear-ReLU-Dropout]*n + Linear.
+    """Train an MLP [Linear-ReLU-Dropout]*n + Linear.
 
-    X peut être dense (numpy) ou creux (scipy.sparse : la première couche fait un produit creux). Perte : entropie croisée
-    pondérée par l'inverse de la fréquence des classes. Early stopping sur le macro-F1 de validation :
-    on renvoie le MEILLEUR modèle (pas le dernier), la fonction de prédiction et les courbes.
+    X can be dense (numpy) or sparse (scipy.sparse: the first layer does a sparse product). Loss: cross-entropy
+    weighted by the inverse class frequencies. Early stopping on the validation macro-F1:
+    returns the BEST model (not the last one), the prediction function and the curves.
     """
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
@@ -44,7 +44,7 @@ def train_mlp(X_tr, y_tr, X_val, y_val, n_classes, hidden=(512,), dropout=0.3, l
 
     def batch(X, idx):
         B = X[idx]
-        if hasattr(B, "tocoo"):                       # scipy.sparse -> tenseur creux PyTorch
+        if hasattr(B, "tocoo"):                       # scipy.sparse -> PyTorch sparse tensor
             B = B.tocoo()
             return torch.sparse_coo_tensor(np.vstack([B.row, B.col]), B.data.astype(np.float32), B.shape)
         return torch.tensor(B, dtype=torch.float32)

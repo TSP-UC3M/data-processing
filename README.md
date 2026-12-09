@@ -80,7 +80,7 @@ of 0.108 and a macro-F1 of 0.005**: this is the baseline every model must beat. 
 ![Class distribution](reports/figures/class_distribution.png)
 
 **Basic statistics.** Summaries are long and homogeneous (median 276 words, 365 RoBERTa tokens; only 26 of
-31,982 exceed 512 tokens). Projects start between 2014 and 2022 (about 4,500 per year in 2015-2019). The UK, Spain,
+31,982 exceed 512 tokens). Projects start between 2014 and 2023 (only 2 in 2023; about 4,500 per year in 2015-2019). The UK, Spain,
 Germany, France and Italy coordinate the most projects.
 
 ![Length, year, country](reports/figures/basic_stats.png)
